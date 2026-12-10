@@ -80,6 +80,10 @@ if(NOT WXJDE_JSONCPP_TARGET)
             URL https://github.com/open-source-parsers/jsoncpp/archive/refs/tags/1.9.8.zip
         )
 
+        if(BUILD_SHARED_LIBS)
+            set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+        endif()
+
         FetchContent_MakeAvailable(jsoncpp)
 
         foreach(_target jsoncpp_static jsoncpp_lib JsonCpp::JsonCpp)

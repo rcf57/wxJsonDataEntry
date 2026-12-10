@@ -805,15 +805,27 @@ namespace wxJDE
 
 			auto* propManager = new wxPropertyGridManager(propPanel, myID_PROP_MANAGER,
 				wxDefaultPosition, wxDefaultSize, style);
-
+			
 			propManager->SetExtraStyle(extraStyle);
-			propManager->SetValidationFailureBehavior(wxPGVFBFlags::MarkCell | wxPGVFBFlags::ShowMessage);
+
+#if wxCHECK_VERSION(3, 3, 0)
+			propManager->SetValidationFailureBehavior(
+				wxPGVFBFlags::MarkCell | wxPGVFBFlags::ShowMessage);
+#else
+			propManager->SetValidationFailureBehavior(
+				wxPG_VFB_MARK_CELL | wxPG_VFB_SHOW_MESSAGE);
+#endif
 			propManager->SetThemeEnabled(true);
 
 			wxPropertyGridPage* propGrid = propManager->AddPage(page.Name + wxS("_grid"), wxNullBitmap);
 
+#if wxCHECK_VERSION(3, 3, 0)
 			propGrid->GetGrid()->AddActionTrigger(wxPGKeyboardAction::Edit, WXK_RETURN);
 			propGrid->GetGrid()->AddActionTrigger(wxPGKeyboardAction::NextProperty, WXK_RETURN);
+#else
+			propGrid->GetGrid()->AddActionTrigger(wxPG_ACTION_EDIT, WXK_RETURN);
+			propGrid->GetGrid()->AddActionTrigger(wxPG_ACTION_NEXT_PROPERTY, WXK_RETURN);
+#endif
 			propGrid->GetGrid()->DedicateKey(WXK_UP);
 			propGrid->GetGrid()->DedicateKey(WXK_DOWN);
 			propGrid->GetGrid()->DedicateKey(WXK_RETURN);

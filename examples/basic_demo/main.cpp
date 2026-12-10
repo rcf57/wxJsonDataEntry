@@ -8,7 +8,9 @@
 
 #include <wx/wx.h>
 #include <wx/propgrid/advprops.h>
+#include <wx/aboutdlg.h>
 
+#include "wxjde/version.h"
 #include "wxjde/jsonsetdef.h"
 #include "wxjde/macroregistry.h"
 #include "wxjde/propfactory.h"
@@ -319,8 +321,10 @@ public:
 
 		auto* btnDialog = new wxButton(panel, wxID_ANY, wxS("Open Settings Dialog"));
 		auto* btnWizard = new wxButton(panel, wxID_ANY, wxS("Open Settings Wizard"));
+		auto* btnAbout = new wxButton(panel, wxID_ABOUT, wxS("About..."));
 		btnSizer->Add(btnDialog, 0, wxRIGHT, 8);
-		btnSizer->Add(btnWizard, 0);
+		btnSizer->Add(btnWizard, 0, wxRIGHT, 8);
+		btnSizer->Add(btnAbout, 0);
 
 		m_jsonOutput = new wxTextCtrl(panel, wxID_ANY, m_savedJson,
 			wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
@@ -334,6 +338,7 @@ public:
 
 		btnDialog->Bind(wxEVT_BUTTON, &DemoFrame::OnOpenDialog, this);
 		btnWizard->Bind(wxEVT_BUTTON, &DemoFrame::OnOpenWizard, this);
+		btnAbout->Bind(wxEVT_BUTTON, &DemoFrame::OnAbout, this);
 
 		Centre();
 	}
@@ -384,6 +389,29 @@ private:
 			m_savedJson = wiz.GetJsonSettings();
 			m_jsonOutput->SetValue(m_savedJson);
 		}
+	}
+	
+	void OnAbout(wxCommandEvent&)
+	{
+		const wxString arch = wxJDE::GetBuildArchString();
+		const wxString wxVer = wxGetLibraryVersionInfo().GetVersionString();
+
+		wxAboutDialogInfo info;
+		info.SetName(wxS("wxJsonDataEntry Demo"));
+		info.SetVersion(wxJDE::GetVersionString());
+		info.SetDescription(wxString::Format(
+			wxS("Declarative JSON-driven data entry demo.\n\n"
+				"wxJsonDataEntry: %s (%s)\n"
+				"Framework: %s\n"
+				"OS: %s"),
+			wxJDE::GetVersionString(),
+			arch,
+			wxVer,
+			wxGetOsDescription()));
+		info.SetCopyright(wxS("(c) Claudio Fabiano Rossato"));
+		info.SetLicence(wxS("MIT License"));
+
+		wxAboutBox(info, this);
 	}
 
 	wxTextCtrl* m_jsonOutput = nullptr;
