@@ -1,0 +1,35 @@
+# Private directories
+private/
+
+# Build directories
+build/
+build-*/
+out/
+cmake-build-*/
+
+# Visual Studio / MSVC
+.vs/
+*.sln
+*.vcxproj*
+*.filters
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.idb
+x64/
+x86/
+Debug/
+Release/
+
+# VS Code / CLion / Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store
