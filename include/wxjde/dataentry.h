@@ -164,7 +164,7 @@ namespace wxJDE
 		DataEntryItem* GetDataEntryItem(const wxString& itemName) const;
 
 		/// @brief Map from full property path ("page/item") to DataEntryItem pointer.
-		DataEntryItemMap DataEntryItemMap;
+		DataEntryItemMap ItemMap;
 
 		/**
 		 * @brief Safe dynamic cast helper to a derived manager class.

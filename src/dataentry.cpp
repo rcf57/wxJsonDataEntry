@@ -764,7 +764,7 @@ namespace wxJDE
 					iit.ParentItemManager = itemManager;
 					iit.Property = property;
 					iit.SyncInitialValue();
-					itemManager->DataEntryItemMap[fullName] = &page.Items[i];
+					itemManager->ItemMap[fullName] = &page.Items[i];
 				}
 			}
 		}
@@ -1160,7 +1160,7 @@ namespace wxJDE
 
 		auto lookup = [this](const wxString& path) -> wxVariant
 		{
-			const auto& map = ParentItemManager->DataEntryItemMap;
+			const auto& map = ParentItemManager->ItemMap;
 			auto it = map.find(path);
 			if (it != map.end() && it->second)
 				return it->second->GetItemValue();
@@ -2410,8 +2410,8 @@ namespace wxJDE
 
 	DataEntryItem* IItemManager::GetDataEntryItem(const wxString& itemName) const
 	{
-		const auto it = DataEntryItemMap.find(itemName);
-		return (it != DataEntryItemMap.end()) ? it->second : nullptr;
+		const auto it = ItemMap.find(itemName);
+		return (it != ItemMap.end()) ? it->second : nullptr;
 	}
 
 	DataEntryItem* IItemManager::FindItem(const wxString& itemName, bool requireValue,

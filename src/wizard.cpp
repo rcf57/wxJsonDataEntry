@@ -320,7 +320,7 @@ namespace wxJDE
 			if (found != m_pages.end())
 				m_pages.erase(found);
 
-			UnregisterWizardPagesFromMap(DataEntryItemMap, it);
+			UnregisterWizardPagesFromMap(ItemMap, it);
 
 			it->Hide();
 			if (GetPageAreaSizer())
@@ -343,7 +343,7 @@ namespace wxJDE
 			if (found != m_pages.end())
 				m_pages.erase(found);
 
-			UnregisterWizardPagesFromMap(DataEntryItemMap, it);
+			UnregisterWizardPagesFromMap(ItemMap, it);
 
 			it->Hide();
 			if (GetPageAreaSizer())
