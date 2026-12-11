@@ -19,6 +19,22 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Export compile_commands.json for IDE / clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+if(MSVC)
+    if(POLICY CMP0091)
+        cmake_policy(SET CMP0091 NEW)
+        set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+    endif()
+
+    if(NOT BUILD_SHARED_LIBS)
+        option(WXJDE_STATIC_RUNTIME "Use static MSVC runtime (/MT, /MTd)" ON)
+        
+        if(WXJDE_STATIC_RUNTIME)
+            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        endif()
+    endif()
+
+endif()
+
 # ---------------------------------------------------------------------------
 # Dependencies: wxWidgets
 # ---------------------------------------------------------------------------
@@ -126,6 +142,7 @@ set(WXJDE_HEADERS
     include/wxjde/dataentry.h
     include/wxjde/wizard.h
     include/wxjde/hyperlink_prop.h
+    include/wxjde/version.h
 )
 
 set(WXJDE_SOURCES
