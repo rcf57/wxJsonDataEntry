@@ -9,6 +9,7 @@ cmake-build-*/
 
 # Visual Studio / MSVC
 .vs/
+.vscode/
 *.sln
 *.vcxproj*
 *.filters

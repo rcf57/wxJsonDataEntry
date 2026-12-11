@@ -29,8 +29,18 @@ namespace wxJDE
 		return wxString::FromAscii(WXJDE_VERSION_STRING);
 	}
 
-	inline wxString GetBuildArchString()
-	{
-		return (sizeof(void*) == 8) ? wxS("64-bit") : wxS("32-bit");
-	}
+ inline wxString GetBuildArchString()
+    {
+#if defined(_M_X64) || defined(__x86_64__)
+        return wxS("x64");
+#elif defined(_M_IX86) || defined(__i386__)
+        return wxS("x86");
+#elif defined(_M_ARM64) || defined(__aarch64__)
+        return wxS("ARM64");
+#elif defined(_M_ARM) || defined(__arm__)
+        return wxS("ARM");
+#else
+        return wxS("Unknown");
+#endif
+    }
 }
