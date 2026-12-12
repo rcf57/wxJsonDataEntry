@@ -12,6 +12,20 @@ This is an independent development effort, shared in the hope that it might be u
 
 **Comments, suggestions, ideas and contributions are always welcome!**
 
+## Screenshots
+
+### Windows 11 – Configuration Dialog
+
+The configuration dialog provides a multi-page interface based on `wxTreebook`, with native wxWidgets controls and built-in property validation.
+
+![wxJsonDataEntry Configuration Dialog - Windows 11](docs/images/windows-settings-dialog.png)
+
+### Linux (Ubuntu under WSL) – Configuration Wizard
+
+The multi-step wizard guides users through the configuration process, presenting one page at a time.
+
+![wxJsonDataEntry Configuration Wizard - Linux](docs/images/linux-setup-wizard.png)
+
 ## How it works
 
 The library follows a declarative approach:
@@ -35,9 +49,7 @@ This approach separates the definition of configuration settings from their visu
   - `PropertyTypeRegistry`: Register custom `wxPGProperty` types with custom UI, JSON serialization and validation.
   - `DataEntryController`: Subclass for custom field initialization, cross-field validation and change notifications.
 - **Internationalization (i18n)**: `REG_JSON_SETTINGS` supports `@1`, `@2`, ... placeholders for `wxGetTranslation` / `_()` extraction via `xgettext`.
-- **Cross-Platform**: Developed with cross-platform compatibility in mind.
-  Tested on Windows 11 and Linux (Ubuntu under WSL).
-  macOS compatibility is expected but has not been tested.
+- **Cross-Platform**: Developed with cross-platform compatibility in mind. Tested on Windows 11 and Linux (Ubuntu under WSL). macOS compatibility is expected but has not been tested.
 
 ## Documentation
 
@@ -120,17 +132,23 @@ if (dlg.ShowModal() == wxID_OK && dlg.HasValueChanged())
 {
     savedJson = dlg.GetJsonSettings();
 }
-
 ```
 
 ### Direct C++ Binding (No Controller & No Data JSON Required)
 
 Both `DataEntryController` and data JSON (`SetJsonSettings` / `GetJsonSettings`) are **optional**:
+
 - Pass `nullptr` as the controller: all built-in validation (`required`, `min`/`max`, `MAIL`, `NETADDR`, `disable_if`, etc.) still works automatically.
 - Read and write fields directly with `SetItemValue()` / `GetItemValue()`. If property names are unique across pages, you can omit the `page/` prefix:
 
 ```cpp
-wxJDE::DataEntryDialog dlg(basicSchema, specificSchema, nullptr, parentFrame, _("Edit action"));
+wxJDE::DataEntryDialog dlg(
+    basicSchema,
+    specificSchema,
+    nullptr,
+    parentFrame,
+    _("Edit action")
+);
 
 dlg.SetItemValue(wxS("name"), action->GetName());
 dlg.SetItemValue(wxS("description"), action->GetDescription());
@@ -144,7 +162,6 @@ if (dlg.ShowModal() == wxID_OK && dlg.HasValueChanged())
     action->SetDisabled(dlg.GetItemValue(wxS("disable")).GetBool());
     action->SetLogLevel(dlg.GetItemValue(wxS("log_level")).GetLong());
 }
-
 ```
 
 ## License
