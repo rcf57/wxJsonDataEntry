@@ -146,69 +146,7 @@ namespace wxJDE
 					wxPGEditor::DrawValue(dc, rect, property, text);
 			}
 		}; 
-#if 0
-		class HyperlinkEditor : public wxPGTextCtrlEditor
-		{
-		public:
-			wxPGWindowList CreateControls(wxPropertyGrid* propgrid,
-				wxPGProperty* property,
-				const wxPoint& pos,
-				const wxSize& sz) const override
-			{
-				auto winList = wxPGTextCtrlEditor::CreateControls(propgrid, property, pos, sz);
-				auto* textCtrl = wxDynamicCast(winList.GetPrimary(), wxTextCtrl);
 
-				if (textCtrl)
-				{
-					textCtrl->SetWindowStyle(wxTE_READONLY | wxTE_CENTRE | wxBORDER_NONE);
-					textCtrl->SetCursor(wxCURSOR_HAND);
-
-					const wxPGCell& cell = property->GetCell(1);
-					const wxColour linkColor = cell.GetFgCol().IsOk()
-						? cell.GetFgCol()
-						: wxColour(0, 102, 204);
-					textCtrl->SetForegroundColour(linkColor);
-					textCtrl->SetBackgroundColour(propgrid->GetCellBackgroundColour());
-
-					wxFont font = textCtrl->GetFont();
-					font.SetUnderlined(true);
-					textCtrl->SetFont(font);
-
-					if (const auto* hp = dynamic_cast<const HyperlinkProperty*>(property))
-						textCtrl->ChangeValue(hp->GetDisplayText());
-
-					textCtrl->Bind(wxEVT_LEFT_DCLICK, [property](wxMouseEvent& e)
-					{
-						if (auto* hp = dynamic_cast<HyperlinkProperty*>(property))
-							hp->Activate();
-						e.Skip();
-					});
-
-					textCtrl->Bind(wxEVT_KEY_DOWN, [property](wxKeyEvent& e)
-					{
-						if (e.GetKeyCode() == WXK_RETURN || e.GetKeyCode() == WXK_SPACE)
-						{
-							if (auto* hp = dynamic_cast<HyperlinkProperty*>(property))
-								hp->Activate();
-							return;
-						}
-						e.Skip();
-					});
-				}
-
-				return winList;
-			}
-
-			void OnFocus(wxPGProperty* property, wxWindow* wnd) const override
-			{
-				if (auto* textCtrl = wxDynamicCast(wnd, wxTextCtrl))
-				{
-					if (const auto* hp = dynamic_cast<const HyperlinkProperty*>(property))
-						textCtrl->ChangeValue(hp->GetDisplayText());
-				}
-			}
-		};
-#endif
 		class HyperlinkCellRenderer : public wxPGDefaultRenderer
 		{
 		public:
