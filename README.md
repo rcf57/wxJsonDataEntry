@@ -62,6 +62,20 @@ This approach separates the definition of configuration settings from their visu
 - **[JSON Schema Reference](docs/schema_reference.md)** — Pages and `wxTreebook`, schema keywords, built-in property types, `disable_if` expressions, and internationalization.
 - **[Developer Guide](docs/developer_guide.md)** — `DataEntryController`, `IItemManager`, dynamic macros (`MacroRegistry`), custom property types (`PropertyTypeRegistry`), and `DataEntryWizard`.
 
+API documentation can be generated locally using [Doxygen](https://www.doxygen.nl/) (`>= 1.9` recommended):
+
+```bash
+# Via CMake (requires Doxygen installed)
+cmake -B build
+cmake --build build --target hostinfo_docs
+```
+Or directly from the repository root:
+```bash
+doxygen
+```
+
+The generated HTML documentation will be available at docs/doxy/html/index.html.
+
 ## Requirements
 
 - C++17-compatible compiler (MSVC, MinGW, GCC, Clang).
@@ -174,4 +188,4 @@ if (dlg.ShowModal() == wxID_OK && dlg.HasValueChanged())
 
 MIT License — Copyright (c) 2020–2026 Claudio Fabiano Rossato.
 
-See [LICENSE](LICENSE).
+See <a href="LICENSE">LICENSE</a>.

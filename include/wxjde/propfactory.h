@@ -1,11 +1,13 @@
-/*-----------------------------------------------------------------------------
- | Title:       propfactory.h
- | Purpose:     Extensible factory and registry for property types.
- |
- | Copyright:   (c) Claudio Fabiano Rossato
- | License:     MIT
+/**
+ * @file propfactory.h
+ * @brief Property type definitions and extensible property-handler registry.
+ * @details Describes built-in item types and the callback contract used to add
+ *          custom property types, including creation, value conversion,
+ *          serialization and validation.
+ * 
+ * Copyright:   (c) Claudio Fabiano Rossato
+ * License:     MIT
  */
-
 #pragma once
 
 #include <functional>
@@ -57,7 +59,11 @@ namespace wxJDE
 	};
 
 	/**
-	 * @brief Descriptor defining creation, serialization and validation hooks for a custom property type.
+	 * @brief Descriptor defining the behavior of a custom property type.
+	 * @details The callbacks form the integration contract between a custom item
+	 *          type and wxJsonDataEntry. Depending on the item, callbacks may be
+	 *          left empty; the factory uses the available handlers when creating
+	 *          properties, transferring values and converting JSON.
 	 */
 	struct CustomPropertyHandler
 	{
@@ -73,8 +79,14 @@ namespace wxJDE
 		bool isString = false;
 
 		/**
-		 * @brief Creates the wxPGProperty instance for this item (without appending it to the grid;
-		 *        returning nullptr skips grid insertion).
+		 * @brief Creates the wxPropertyGrid property for a custom item.
+		 * @details The returned property is not appended to the grid by this callback.
+		 *          Returning @c nullptr skips insertion of the item into the grid.
+		 * @param grid Property-grid page that will host the property.
+		 * @param category Parent category property, if applicable.
+		 * @param item Item metadata and runtime state.
+		 * @param fullName Fully qualified property name used by the grid.
+		 * @return Newly created property, or @c nullptr to omit it.
 		 */
 		using CreateFn = std::function<wxPGProperty*(
 			wxPropertyGridPage* grid,
@@ -84,6 +96,9 @@ namespace wxJDE
 
 		/**
 		 * @brief Optional hook invoked after the property has been appended to the grid.
+		 * @param grid Grid page containing the appended property.
+		 * @param prop Property that was appended.
+		 * @param item Corresponding item metadata.
 		 */
 		using PostAppendFn = std::function<void(
 			wxPropertyGridPage* grid,
@@ -91,22 +106,35 @@ namespace wxJDE
 			DataEntryItem& item)>;
 
 		/**
-		 * @brief Sets the wxPGProperty value from a wxVariant. Return true if handled.
+		 * @brief Applies a wxVariant value to a custom item.
+		 * @param item Item whose value is being changed.
+		 * @param value Value to apply.
+		 * @return @c true if the callback handled the assignment.
 		 */
 		using SetValueFn = std::function<bool(DataEntryItem& item, const wxVariant& value)>;
 
 		/**
-		 * @brief Reads the current value from wxPGProperty as a wxVariant.
+		 * @brief Reads the current value of a custom item.
+		 * @param item Item whose current value is requested.
+		 * @return Current value represented as a wxVariant.
 		 */
 		using GetValueFn = std::function<wxVariant(const DataEntryItem& item)>;
 
 		/**
-		 * @brief Serializes the item's wxVariant value into a Json::Value.
+		 * @brief Converts an item's value to JSON.
+		 * @param item Item being serialized.
+		 * @param value Value to convert.
+		 * @return JSON representation of the value.
 		 */
 		using ToJsonFn = std::function<Json::Value(const DataEntryItem& item, const wxVariant& value)>;
 
 		/**
-		 * @brief Deserializes a Json::Value into a wxVariant. Returns false and sets errMsg on type error.
+		 * @brief Converts a JSON value to the wxVariant representation used by an item.
+		 * @param item Item receiving the value.
+		 * @param jsonVal Source JSON value.
+		 * @param outVal Output variant receiving the converted value.
+		 * @param errMsg Optional output receiving a conversion error description.
+		 * @return @c true if conversion succeeds; otherwise @c false.
 		 */
 		using FromJsonFn = std::function<bool(
 			const DataEntryItem& item,
@@ -115,7 +143,11 @@ namespace wxJDE
 			wxString* errMsg)>;
 
 		/**
-		 * @brief Validates the candidate value. Returns false and sets errMsg if invalid.
+		 * @brief Validates a candidate value for a custom item.
+		 * @param item Item whose value is being validated.
+		 * @param value Candidate value.
+		 * @param errMsg Optional output receiving a validation error description.
+		 * @return @c true if the value is valid; otherwise @c false.
 		 */
 		using ValidateFn = std::function<bool(
 			const DataEntryItem& item,
@@ -157,12 +189,16 @@ namespace wxJDE
 		bool Unregister(const wxString& typeName);
 
 		/**
-		 * @brief Checks whether a custom property type with the given name is registered.
+		 * @brief Checks whether a custom property type is registered.
+		 * @param typeName Type identifier to look up.
+		 * @return @c true if a custom handler is registered for the type.
 		 */
 		bool HasCustom(const wxString& typeName) const;
 
 		/**
-		 * @brief Finds the custom handler associated with the given type name, or nullptr if not found.
+		 * @brief Finds the handler registered for a custom property type.
+		 * @param typeName Type identifier to look up.
+		 * @return Pointer to the registered handler, or @c nullptr if not found.
 		 */
 		const CustomPropertyHandler* FindCustom(const wxString& typeName) const;
 
@@ -172,17 +208,26 @@ namespace wxJDE
 		void ClearCustom();
 
 		/**
-		 * @brief Normalizes a type string (trimmed, uppercase, without trailing "_ITEM").
+		 * @brief Normalizes a property type identifier.
+		 * @details Trims whitespace, converts the name to uppercase and removes a
+		 *          trailing @c _ITEM suffix when present.
+		 * @param typeName Type identifier to normalize.
+		 * @return Normalized type identifier.
 		 */
 		static wxString NormalizeTypeName(const wxString& typeName);
 
 		/**
-		 * @brief Maps a JSON type name to a built-in ItemType (or ItemType::Custom if registered).
+		 * @brief Resolves a schema type name to an ItemType.
+		 * @param typeName Type identifier read from the JSON schema.
+		 * @return Matching built-in type, @ref ItemType::Custom for a registered
+		 *         custom type, or @ref ItemType::Unknown when it cannot be resolved.
 		 */
 		ItemType ResolveType(const wxString& typeName) const;
 
 		/**
-		 * @brief Converts a built-in ItemType to its canonical string name.
+		 * @brief Converts an ItemType to its canonical type name.
+		 * @param type Item type to convert.
+		 * @return Canonical type name.
 		 */
 		static wxString TypeToString(ItemType type);
 

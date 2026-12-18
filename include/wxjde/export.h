@@ -1,11 +1,12 @@
-/*-----------------------------------------------------------------------------
- | Title:       export.h
- | Purpose:     Cross-platform symbol import/export macros for wxJsonDataEntry.
- |
- | Copyright:   (c) Claudio Fabiano Rossato
- | License:     MIT
+/**
+ * @file export.h
+ * @brief Platform-dependent import/export decoration for wxJsonDataEntry symbols.
+ * @details Defines @c WXJDE_API according to whether the library is built as a
+ *          static library, exported from a shared library, or consumed by a client.
+ *
+ * Copyright:   (c) Claudio Fabiano Rossato
+ * License:     MIT
  */
-
 #pragma once
 
 #if defined(WXJDE_STATIC)

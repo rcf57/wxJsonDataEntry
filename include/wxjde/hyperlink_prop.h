@@ -1,11 +1,12 @@
-/*-----------------------------------------------------------------------------
- | Title:       hyperlink_prop.h
- | Purpose:     Hyperlink property for wxPropertyGrid (external docs / actions).
- |
- | Copyright:   (c) Claudio Fabiano Rossato
- | License:     MIT
+/**
+ * @file hyperlink_prop.h
+ * @brief Interactive hyperlink property for wxPropertyGrid.
+ * @details Implements a read-only string property that can launch a URL or local
+ *          target, or delegate activation to an application-provided callback.
+ * 
+ * Copyright:   (c) Claudio Fabiano Rossato
+ * License:     MIT
  */
-
 #pragma once
 
 #include <functional>
@@ -36,7 +37,7 @@ namespace wxJDE
 
 		/**
 		 * @brief Constructs a hyperlink property.
-		 * @param label Display label in the left column.
+		 * @param label Display label in the property-grid label column.
 		 * @param name Internal property name.
 		 * @param target Target URL or file/directory path.
 		 * @param caption Optional display text shown instead of target.
@@ -81,8 +82,11 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Registers a custom callback invoked when the user activates the hyperlink.
-		 *        Overrides the default browser/application launch behavior.
+		 * @brief Registers a callback for hyperlink activation.
+		 * @details When a callback is installed it replaces the default behavior of
+		 *          opening the target with the operating system or browser.
+		 * @param callback Function invoked with this property when activated. An empty
+		 *        callback restores the default activation behavior.
 		 */
 		void SetActivateCallback(ActivateCallback callback);
 
@@ -92,7 +96,9 @@ namespace wxJDE
 		bool HasActivateCallback() const;
 
 		/**
-		 * @brief Activates the hyperlink (invokes callback if set, otherwise opens URL or local file).
+		 * @brief Activates the hyperlink.
+		 * @details Invokes the registered callback when present; otherwise attempts to
+		 *          open the resolved URL or local file using the platform facilities.
 		 */
 		void Activate() const;
 
@@ -109,14 +115,20 @@ namespace wxJDE
 		bool StringToValue(wxVariant& variant, const wxString& text, int argFlags = 0) const override;
 #endif
 
+		/// @brief Updates the property appearance after its value has been assigned.
 		void OnSetValue() override;
 
 	private:
+		/// @brief Returns the renderer used to display the hyperlink cell.
 		wxPGCellRenderer* GetCellRenderer(int column) const override;
+		/// @brief Returns the property-grid editor implementation (if any).
 		const wxPGEditor* DoGetEditorClass() const override;
 
+		/// @brief Refreshes visual attributes according to the current hyperlink state.
 		void UpdateVisualAppearance();
+		/// @brief Determines whether a target uses a supported URL scheme.
 		bool IsUrl(const wxString& target) const;
+		/// @brief Expands and resolves a URL or local path before activation.
 		wxString ResolveHyperlinkTarget(const wxString& target) const;
 
 		wxString m_target;

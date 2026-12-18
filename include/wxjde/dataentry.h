@@ -1,11 +1,13 @@
-/*-----------------------------------------------------------------------------
- | Title:       dataentry.h
- | Purpose:     Core data entry model, panel, and dialog classes.
- |
- | Copyright:   (c) Claudio Fabiano Rossato
- | License:     MIT
- */
-
+/**
+ * @file dataentry.h
+ * @brief Core data-entry model, property-grid views and dialog interfaces.
+ * @details Defines the item and page model, the common item-manager interface,
+ *          panel and wizard-page hosts, and the modal dialog facade. Settings
+ *          schemas are supplied as JSON and values can be serialized back to JSON.
+ * 
+ * Copyright:   (c) Claudio Fabiano Rossato
+ * License:     MIT
+*/
 #pragma once
 
 #include <functional>
@@ -44,7 +46,11 @@ namespace wxJDE
 	class WXJDE_API IItemManager
 	{
 	public:
-		/// @brief Callback signature for custom page-change validation.
+		/**
+		 * @brief Callback used to perform application-defined validation.
+		 * @param manager Item manager whose current values are to be checked.
+		 * @return @c true when validation succeeds; otherwise @c false.
+		 */
 		using ValidationCallback = std::function<bool(IItemManager*)>;
 
 		/**
@@ -69,9 +75,9 @@ namespace wxJDE
 		virtual ~IItemManager() = default;
 
 		/**
-		 * @brief Serializes settings to a JSON string.
+		 * @brief Serializes managed settings to a JSON string.
 		 * @param pageName Optional page name to serialize; if empty, serializes target pages.
-		 * @return JSON string representation of the settings.
+		 * @return JSON string representation of the selected settings.
 		 */
 		virtual wxString GetJsonSettings(const wxString& pageName = wxEmptyString) const = 0;
 
@@ -103,10 +109,10 @@ namespace wxJDE
 		void DisableItem(const wxString& itemName, bool dis = true, bool unspecified = false);
 
 		/**
-		 * @brief Sets the value of an item and updates dependent disable_if states.
+		 * @brief Sets an item's value and updates dependent enabled states.
 		 * @param itemName Name or full path of the item.
 		 * @param value New value to assign.
-		 * @return true if the item was found and updated, false otherwise.
+		 * @return @c true if the item was found and updated; otherwise @c false.
 		 */
 		bool SetItemValue(const wxString& itemName, const wxVariant& value) const;
 
@@ -140,7 +146,10 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Sets a custom validation callback executed by ValidateItem().
+		 * @brief Sets the application-defined validation callback.
+		 * @details The callback is invoked by @ref ValidateItem(). Passing an empty
+		 *          callback clears the previously registered callback.
+		 * @param callback Callback to install.
 		 */
 		void SetValidationCallback(ValidationCallback callback)
 		{
@@ -159,7 +168,9 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Looks up a DataEntryItem directly by its full map key ("page/item").
+		 * @brief Looks up a DataEntryItem by its full map key.
+		 * @param itemName Full item path in the form @c "page/item".
+		 * @return Pointer to the item, or @c nullptr if the key is not present.
 		 */
 		DataEntryItem* GetDataEntryItem(const wxString& itemName) const;
 
@@ -167,7 +178,9 @@ namespace wxJDE
 		DataEntryItemMap ItemMap;
 
 		/**
-		 * @brief Safe dynamic cast helper to a derived manager class.
+		 * @brief Attempts to cast this manager to a derived manager type.
+		 * @tparam T Requested derived manager type.
+		 * @return Pointer to the requested type, or @c nullptr if the cast fails.
 		 */
 		template <typename T>
 		T* As()
@@ -176,7 +189,9 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Const overload of As<T>().
+		 * @brief Const overload of As().
+		 * @tparam T Requested derived manager type.
+		 * @return Const pointer to the requested type, or @c nullptr if the cast fails.
 		 */
 		template <typename T>
 		const T* As() const
@@ -186,12 +201,18 @@ namespace wxJDE
 
 	protected:
 		/**
-		 * @brief Iterates over all managed DataEntryPage objects until fn returns false.
+		 * @brief Iterates over the pages managed by this instance.
+		 * @details Iteration stops when the callback returns @c false.
+		 * @param fn Function invoked for each page; return @c false to stop iteration.
 		 */
 		virtual void ForEachPage(const std::function<bool(DataEntryPage&)>& fn) const = 0;
 
 		/**
-		 * @brief Searches for an item by "page/item" path or bare item name.
+		 * @brief Searches for an item by full path or unqualified name.
+		 * @param itemName Full @c "page/item" path or bare item name.
+		 * @param requireValue If @c true, decorative items without values are excluded.
+		 * @param outPage Optional output receiving the page that owns the item.
+		 * @return Matching item, or @c nullptr if no match is found.
 		 */
 		DataEntryItem* FindItem(const wxString& itemName, bool requireValue = false,
 			DataEntryPage** outPage = nullptr) const;
@@ -227,12 +248,15 @@ namespace wxJDE
 			bool required = false);
 
 		/**
-		 * @brief Copy constructor.
+		 * @brief Copies an item definition and its runtime metadata.
+		 * @param other Item to copy.
 		 */
 		DataEntryItem(const DataEntryItem& other);
 
 		/**
-		 * @brief Copy assignment operator.
+		 * @brief Copies another item's definition and runtime metadata into this item.
+		 * @param other Source item.
+		 * @return Reference to this item.
 		 */
 		DataEntryItem& operator=(const DataEntryItem& other);
 
@@ -242,32 +266,39 @@ namespace wxJDE
 		~DataEntryItem() override = default;
 
 		/**
-		 * @brief Returns true if this item holds a configurable value (not Void or Category).
+		 * @brief Checks whether this item represents a value-bearing property.
+		 * @return @c false for structural/decorative types such as Void and Category.
 		 */
 		bool HasValue() const;
 
 		/**
-		 * @brief Returns true if this item represents a numeric type.
+		 * @brief Checks whether this item uses a numeric value type.
+		 * @return @c true for numeric item types.
 		 */
 		bool IsNumber() const;
 
 		/**
-		 * @brief Returns true if this item represents a floating-point type.
+		 * @brief Checks whether this item uses a floating-point value type.
+		 * @return @c true for floating-point item types.
 		 */
 		bool IsFloat() const;
 
 		/**
-		 * @brief Returns true if this item selects from a list of options.
+		 * @brief Checks whether this item is populated from a list of options.
+		 * @return @c true for option-based item types.
 		 */
 		bool IsOptions() const;
 
 		/**
-		 * @brief Returns true if this item represents a string-based type supporting max length.
+		 * @brief Checks whether this item is string-based and supports a maximum length.
+		 * @return @c true when the item's @c Max metadata represents a string length.
 		 */
 		bool IsString() const;
 
 		/**
-		 * @brief Evaluates the disable_if expression and enables/disables the wxPGProperty accordingly.
+		 * @brief Evaluates this item's enabled-state condition.
+		 * @param restoreDefault If @c true, restores the schema default when the
+		 *        condition disables the item, according to the implementation policy.
 		 */
 		void EvaluateDisableCondition(bool restoreDefault = true);
 
@@ -285,7 +316,8 @@ namespace wxJDE
 		void SyncInitialValue();
 
 		/**
-		 * @brief Returns the current value from the bound wxPGProperty.
+		 * @brief Returns the current value from the bound wxPropertyGrid property.
+		 * @return Current property value, or a null @c wxVariant when no value is available.
 		 */
 		wxVariant GetItemValue() const;
 
@@ -297,12 +329,15 @@ namespace wxJDE
 		void DisableItem(bool dis = true, bool unspecified = false);
 
 		/**
-		 * @brief Sets the read-only state and visual styling on the bound wxPGProperty.
+		 * @brief Sets the read-only state and visual styling of the bound property.
+		 * @param ro @c true to make the property read-only; @c false to make it editable.
 		 */
 		void SetReadOnly(bool ro = true);
 
 		/**
-		 * @brief Returns true if the current property value differs from the initial/loaded value.
+		 * @brief Checks whether the current property value differs from its baseline.
+		 * @return @c true if the value has changed since initialization or the last
+		 *         baseline synchronization.
 		 */
 		bool HasValueChanged() const;
 
@@ -359,7 +394,12 @@ namespace wxJDE
 		DataEntryPage() = default;
 
 		/**
-		 * @brief Constructs a DataEntryPage.
+		 * @brief Constructs a page from its metadata and item definitions.
+		 * @param itemManager Non-owning pointer to the manager that owns this page.
+		 * @param name Page identifier used in the JSON document.
+		 * @param title Human-readable page title.
+		 * @param help Optional descriptive text for the page.
+		 * @param items Item definitions belonging to the page.
 		 */
 		DataEntryPage(IItemManager* itemManager, const wxString& name, const wxString& title,
 			const wxString& help, const DataEntryItems& items);
@@ -371,26 +411,36 @@ namespace wxJDE
 
 		/**
 		 * @brief Gets the current value of an item on this page.
+		 * @param itemName Item identifier within the page.
+		 * @return Current value, or a null @c wxVariant if the item is not found.
 		 */
 		wxVariant GetItemValue(const wxString& itemName) const;
 
 		/**
-		 * @brief Sets the value of an item on this page and refreshes page item states.
+		 * @brief Sets an item's value and refreshes dependent item states.
+		 * @param itemName Item identifier within the page.
+		 * @param value New value to assign.
 		 */
 		void SetItemValue(const wxString& itemName, const wxVariant& value);
 
 		/**
-		 * @brief Disables or enables an item on this page.
+		 * @brief Enables or disables an item on this page.
+		 * @param itemName Item identifier within the page.
+		 * @param dis @c true to disable the item; @c false to enable it.
 		 */
 		void DisableItem(const wxString& itemName, bool dis = true);
 
 		/**
-		 * @brief Attaches a wxClientData object to an item on this page.
+		 * @brief Associates a wxClientData object with an item.
+		 * @param itemName Item identifier within the page.
+		 * @param cdata Client-data object to associate with the item.
 		 */
 		void SetItemClientData(const wxString& itemName, wxClientData* cdata);
 
 		/**
-		 * @brief Attaches raw client data to an item on this page.
+		 * @brief Associates an opaque pointer with an item.
+		 * @param itemName Item identifier within the page.
+		 * @param cdata Application-defined pointer; ownership is not transferred by this overload.
 		 */
 		void SetItemClientData(const wxString& itemName, void* cdata);
 
@@ -403,12 +453,14 @@ namespace wxJDE
 		/**
 		 * @brief Populates items on this page from a JSON settings string.
 		 * @param jsonSettings JSON object containing a member matching this page's Name.
-		 * @return true if the JSON was parsed and applied without structural errors.
+		 * @return @c true if the JSON was parsed and applied without structural errors;
+		 *         otherwise @c false.
 		 */
 		bool SetJsonSettings(const wxString& jsonSettings);
 
 		/**
-		 * @brief Returns true if the page contains at least one item.
+		 * @brief Checks whether the page contains at least one item.
+		 * @return @c true when the page has one or more items.
 		 */
 		bool IsOk() const
 		{
@@ -416,12 +468,15 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Returns true if any item on this page has been modified since initialization/load.
+		 * @brief Checks whether any item on this page has changed.
+		 * @return @c true if at least one item differs from its initial value.
 		 */
 		bool HasValueChanged() const;
 
 		/**
-		 * @brief Re-evaluates disable_if conditions for all items on this page.
+		 * @brief Re-evaluates the enabled state of all items on this page.
+		 * @param restoreDefaults Controls whether defaults are restored when an item
+		 *        becomes disabled.
 		 */
 		void UpdateItemsState(bool restoreDefaults = true);
 
@@ -453,7 +508,9 @@ namespace wxJDE
 			const wxPoint& pos = wxDefaultPosition, const wxSize& sz = wxDefaultSize);
 
 		/**
-		 * @brief Destructor. Frees the owned DataEntryPages collection.
+		 * @brief Destroys the panel and its owned DataEntryPages collection.
+		 * @note The collection pointer supplied to the constructor is treated as owned
+		 *       by the panel and is released when the panel is destroyed.
 		 */
 		~DataEntryPanel() override;
 
@@ -474,23 +531,29 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Validates all enabled, non-read-only items across all pages.
-		 *        Focuses the first invalid field and displays its error message.
+		 * @brief Validates all enabled, editable items across the panel's pages.
+		 * @details On failure, focuses the first invalid field and displays its
+		 *          validation message.
+		 * @return @c true if all applicable items pass validation.
 		 */
 		bool ValidateItem() const;
 
 		/**
-		 * @brief Re-evaluates disable_if states across all pages.
+		 * @brief Re-evaluates conditional enabled states across all pages.
+		 * @param restoreDefault Controls whether defaults are restored when an item
+		 *        becomes disabled.
 		 */
 		void UpdateItemsState(bool restoreDefault);
 
 		/**
-		 * @brief Commits any pending in-place editor changes to the underlying properties.
+		 * @brief Commits pending in-place editor changes to the underlying properties.
 		 */
 		void CommitChanges() const;
 
 		/**
-		 * @brief Switches to the page containing prop (if multipage) and focuses the property.
+		 * @brief Switches to the page containing a property and gives it focus.
+		 * @param prop Property to focus.
+		 * @param pageIdx Index of the page containing the property.
 		 */
 		void FocusProperty(wxPGProperty* prop, size_t pageIdx);
 
@@ -542,13 +605,17 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Validates all enabled, non-read-only items on this wizard page.
-		 * @param showError If true, focuses the invalid property and shows an error tooltip/dialog.
+		 * @brief Validates all enabled, editable items on this wizard page.
+		 * @param showError If @c true, focuses the invalid property and displays an
+		 *        error tooltip or dialog.
+		 * @return @c true if all applicable items pass validation.
 		 */
 		bool ValidateItem(bool showError = true) const;
 
 		/**
-		 * @brief @brief Re-evaluates disable_if states on this page.
+		 * @brief Re-evaluates the enabled state of all items on this wizard page.
+		 * @param restoreDefault Controls whether defaults are restored when an item
+		 *        becomes disabled.
 		 */
 		void UpdateItemsState(bool restoreDefault = true);
 
@@ -567,7 +634,12 @@ namespace wxJDE
 	};
 
 	/**
-	 * @brief Creates a sequence of DataEntryWizardPage instances from a JSON schema definition.
+	 * @brief Creates wizard pages from a JSON settings schema.
+	 * @param itemManager Manager that will own and expose the generated items.
+	 * @param parent Parent wizard receiving the generated pages.
+	 * @param settingsDefinition JSON schema string describing the pages and items.
+	 * @param itemInteract Optional controller for initialization, validation and change notifications.
+	 * @return Vector containing the created wizard page pointers.
 	 */
 	WXJDE_API wxVector<DataEntryWizardPage*> CreatePropertiesWizardPages(
 		IItemManager* itemManager, wxWizard* parent,
@@ -575,7 +647,13 @@ namespace wxJDE
 		DataEntryControllerHandle itemInteract = DataEntryControllerHandle());
 
 	/**
-	 * @brief Creates a DataEntryPanel from a JSON schema definition.
+	 * @brief Creates a data-entry panel from a JSON settings schema.
+	 * @param itemManager Manager associated with the generated items.
+	 * @param parent Parent window for the panel.
+	 * @param id Window identifier.
+	 * @param settingsDefinition JSON schema string describing the page and item layout.
+	 * @param itemInteract Optional controller for initialization, validation and change notifications.
+	 * @return Newly created panel, or @c nullptr if creation fails.
 	 */
 	WXJDE_API DataEntryPanel* CreatePropertiesPanel(
 		IItemManager* itemManager, wxWindow* parent, wxWindowID id,
@@ -640,7 +718,16 @@ namespace wxJDE
 		virtual ~DataEntryDialog() override = default;
 
 		/**
-		 * @brief Creates a DataEntryDialog from definition names registered in SettingsRegistry.
+		 * @brief Creates a dialog using a schema registered in SettingsRegistry.
+		 * @param registryName Name of the registered settings definition.
+		 * @param controller Optional controller for initialization and validation.
+		 * @param parent Parent window.
+		 * @param title Dialog title.
+		 * @param pos Initial position.
+		 * @param size Initial size.
+		 * @param style Dialog style flags.
+		 * @param userContext Opaque context forwarded to macro callbacks.
+		 * @return Owning pointer to the dialog, or an empty pointer if creation fails.
 		 */
 		static std::unique_ptr<DataEntryDialog> FromRegistry(
 			const wxString& registryName,
@@ -653,7 +740,17 @@ namespace wxJDE
 			void* userContext = nullptr);
 
 		/**
-		 * @brief Creates a DataEntryDialog from basic and specific definition names in SettingsRegistry.
+		 * @brief Creates a dialog by merging two registered settings definitions.
+		 * @param basicRegistryName Name of the registered basic-settings definition.
+		 * @param specificRegistryName Name of the registered specific-settings definition.
+		 * @param controller Optional controller for initialization and validation.
+		 * @param parent Parent window.
+		 * @param title Dialog title.
+		 * @param pos Initial position.
+		 * @param size Initial size.
+		 * @param style Dialog style flags.
+		 * @param userContext Opaque context forwarded to macro callbacks.
+		 * @return Owning pointer to the dialog, or an empty pointer if creation fails.
 		 */
 		static std::unique_ptr<DataEntryDialog> FromRegistry(
 			const wxString& basicRegistryName,
@@ -667,7 +764,16 @@ namespace wxJDE
 			void* userContext = nullptr);
 
 		/**
-		 * @brief Creates a DataEntryDialog by loading a JSON schema from a file.
+		 * @brief Creates a dialog by loading a JSON schema from a file.
+		 * @param jsonFilePath Path to the JSON settings schema.
+		 * @param controller Optional controller for initialization and validation.
+		 * @param parent Parent window.
+		 * @param title Dialog title.
+		 * @param pos Initial position.
+		 * @param size Initial size.
+		 * @param style Dialog style flags.
+		 * @param userContext Opaque context forwarded to macro callbacks.
+		 * @return Owning pointer to the dialog, or an empty pointer if creation fails.
 		 */
 		static std::unique_ptr<DataEntryDialog> FromFile(
 			const wxString& jsonFilePath,
@@ -688,7 +794,8 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Returns the managed DataEntryPages, or nullptr if initialization failed.
+		 * @brief Returns the pages managed by the dialog.
+		 * @return Page collection, or @c nullptr if initialization failed.
 		 */
 		DataEntryPages* GetDataEntryPages() const
 		{
@@ -696,7 +803,8 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Returns true if the dialog panel was built successfully.
+		 * @brief Checks whether the dialog panel was created successfully.
+		 * @return @c true when the dialog has a valid data-entry panel.
 		 */
 		bool IsOk() const
 		{
@@ -713,12 +821,14 @@ namespace wxJDE
 		 * @brief Populates dialog fields from a JSON settings string.
 		 * @param settings JSON object containing saved settings.
 		 * @param pageName Optional specific page name; if empty, populates all target pages.
-		 * @return true if applied successfully.
+		 * @return @c true if the settings were parsed and applied successfully;
+		 *         otherwise @c false.
 		 */
 		bool SetJsonSettings(const wxString& settings, const wxString& pageName = wxEmptyString);
 
 		/**
-		 * @brief Returns true if any property value has been modified by the user.
+		 * @brief Checks whether any managed property differs from its initial value.
+		 * @return @c true if at least one value has changed; otherwise @c false.
 		 */
 		bool HasValueChanged();
 

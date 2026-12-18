@@ -6,10 +6,13 @@ build/
 build*/
 out/
 cmake-build-*/
+docs/doxy/
 
 # Visual Studio / MSVC
-.vs/
+out/
+CMakeUserPresets.json
 .vscode/
+.vs/
 *.sln
 *.vcxproj*
 *.filters

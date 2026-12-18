@@ -1,0 +1,62 @@
+# ------------------------------------------------------------------
+# Project
+# ------------------------------------------------------------------
+
+PROJECT_NAME           = "wxJsonDataEntry"
+PROJECT_BRIEF          = "Cross-platform C++17 library that creates native configuration interfaces directly from declarative JSON schemas"
+PROJECT_NUMBER         = "0.1.0"
+
+OUTPUT_DIRECTORY       = docs/doxy
+
+# ------------------------------------------------------------------
+# Input
+# ------------------------------------------------------------------
+
+INPUT = include/wxjde docs README.md
+
+FILE_PATTERNS = *.h *.hpp *.md
+
+RECURSIVE = YES
+
+EXCLUDE = src private examples docs/doxy
+
+# ------------------------------------------------------------------
+# Documentation
+# ------------------------------------------------------------------
+
+OPTIMIZE_OUTPUT_FOR_C  = NO
+MARKDOWN_SUPPORT       = YES
+AUTOLINK_SUPPORT       = YES
+JAVADOC_AUTOBRIEF      = YES
+
+# ------------------------------------------------------------------
+# Main page
+# ------------------------------------------------------------------
+
+USE_MDFILE_AS_MAINPAGE = README.md
+
+# ------------------------------------------------------------------
+# HTML
+# ------------------------------------------------------------------
+
+GENERATE_HTML = YES
+HTML_OUTPUT = html
+
+GENERATE_TREEVIEW = YES
+DISABLE_INDEX = NO
+
+HTML_EXTRA_FILES = LICENSE docs/images/windows-settings-dialog.png docs/images/linux-setup-wizard.png
+
+IMAGE_PATH = docs/images
+
+# ------------------------------------------------------------------
+# LaTeX / PDF
+# ------------------------------------------------------------------
+
+GENERATE_LATEX         = NO
+
+# ------------------------------------------------------------------
+# Graphs
+# ------------------------------------------------------------------
+
+HAVE_DOT = NO

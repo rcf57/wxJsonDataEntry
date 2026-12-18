@@ -1,11 +1,13 @@
-/*-----------------------------------------------------------------------------
- | Title:       wizard.h
- | Purpose:     Generic JSON-driven wxWizard base class.
- |
- | Copyright:   (c) Claudio Fabiano Rossato
- | License:     MIT
+/**
+ * @file wizard.h
+ * @brief Multi-step wxWizard implementation driven by JSON settings schemas.
+ * @details Provides basic and specific settings pages, supports application-
+ *          supplied wizard pages, validates page transitions and serializes
+ *          wizard settings.
+ * 
+ * Copyright:   (c) Claudio Fabiano Rossato
+ * License:     MIT
  */
-
 #pragma once
 
 #include <wx/vector.h>
@@ -71,6 +73,7 @@ namespace wxJDE
 
 		/**
 		 * @brief Returns the number of basic settings wizard pages.
+		 * @return Number of currently registered basic pages.
 		 */
 		size_t GetBasicDataPageCount() const
 		{
@@ -78,7 +81,9 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Returns the basic DataEntryWizardPage at the specified index, or nullptr.
+		 * @brief Returns a basic settings page by index.
+		 * @param idx Zero-based page index.
+		 * @return Page pointer, or @c nullptr if the index is out of range.
 		 */
 		DataEntryWizardPage* GetBasicData(size_t idx = 0) const
 		{
@@ -87,6 +92,7 @@ namespace wxJDE
 
 		/**
 		 * @brief Returns the number of specific settings wizard pages.
+		 * @return Number of currently registered specific pages.
 		 */
 		size_t GetSpecificDataPageCount() const
 		{
@@ -94,7 +100,9 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Returns the specific DataEntryWizardPage at the specified index, or nullptr.
+		 * @brief Returns a specific settings page by index.
+		 * @param idx Zero-based page index.
+		 * @return Page pointer, or @c nullptr if the index is out of range.
 		 */
 		DataEntryWizardPage* GetSpecificData(size_t idx = 0) const
 		{
@@ -102,8 +110,9 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Serializes settings to a JSON string.
+		 * @brief Serializes wizard settings to a JSON string.
 		 * @param pageName Optional page name; if empty, serializes all specific settings pages.
+		 * @return JSON representation of the selected settings.
 		 */
 		wxString GetJsonSettings(const wxString& pageName = wxEmptyString) const override;
 
@@ -111,48 +120,66 @@ namespace wxJDE
 		 * @brief Populates wizard pages from a JSON settings string.
 		 * @param settings JSON object containing saved settings.
 		 * @param pageName Optional page name; if empty, applies to all specific pages.
-		 * @return true if applied successfully.
+		 * @return @c true if the settings were parsed and applied successfully;
+		 *         otherwise @c false.
 		 */
 		bool SetJsonSettings(const wxString& settings, const wxString& pageName = wxEmptyString);
 
 		/**
-		 * @brief Assigns a language-independent persistence name and fits the wizard to its first page.
+		 * @brief Assigns a persistence name and sizes the wizard for its first page.
+		 * @details The name is independent of the displayed title and is used by the
+		 *          wizard's persistence mechanism.
+		 * @param name Stable name used to identify the wizard's persisted state.
 		 */
 		void SetPersistentName(const wxString& name);
 
 		/**
-		 * @brief Replaces basic settings pages using a schema registered in SettingsRegistry.
+		 * @brief Replaces the basic wizard pages using a registered settings schema.
+		 * @param settingsName Name of the definition in @ref SettingsRegistry.
+		 * @return @c true if the pages were created successfully.
 		 */
 		bool AddBasicSettingsPage(const wxString& settingsName);
 
 		/**
-		 * @brief Replaces basic settings pages using a raw JSON schema string.
+		 * @brief Replaces the basic wizard pages using a JSON schema string.
+		 * @param json JSON settings schema.
+		 * @return @c true if the pages were created successfully.
 		 */
 		bool AddBasicSettingsJson(const wxString& json);
 
 		/**
-		 * @brief Replaces basic settings pages by loading a JSON schema file.
+		 * @brief Replaces the basic wizard pages by loading a JSON schema file.
+		 * @param filePath Path to the JSON settings schema.
+		 * @return @c true if the file was loaded and the pages were created successfully.
 		 */
 		bool AddBasicSettingsFile(const wxString& filePath);
 
 		/**
-		 * @brief Replaces specific settings pages using a schema registered in SettingsRegistry.
+		 * @brief Replaces the specific wizard pages using a registered settings schema.
+		 * @param settingsName Name of the definition in @ref SettingsRegistry.
+		 * @return @c true if the pages were created successfully.
 		 */
 		bool AddSpecificSettingsPage(const wxString& settingsName);
 
 		/**
-		 * @brief Replaces specific settings pages using a raw JSON schema string.
+		 * @brief Replaces the specific wizard pages using a JSON schema string.
+		 * @param json JSON settings schema.
+		 * @return @c true if the pages were created successfully.
 		 */
 		bool AddSpecificSettingsJson(const wxString& json);
 
 		/**
-		 * @brief Replaces specific settings pages by loading a JSON schema file.
+		 * @brief Replaces the specific wizard pages by loading a JSON schema file.
+		 * @param filePath Path to the JSON settings schema.
+		 * @return @c true if the file was loaded and the pages were created successfully.
 		 */
 		bool AddSpecificSettingsFile(const wxString& filePath);
 
 		/**
-		 * @brief Appends a custom wxWizardPageSimple (e.g. a selection list page) before or between
-		 *        JSON-generated pages and updates page linking.
+		 * @brief Inserts an application-defined page into the wizard sequence.
+		 * @details The page can be placed before or between JSON-generated pages;
+		 *          navigation links are updated after insertion.
+		 * @param page Page to insert. Its lifetime is managed by the wizard sequence.
 		 */
 		void AddCustomPage(wxWizardPageSimple* page);
 
@@ -167,20 +194,25 @@ namespace wxJDE
 		void ClearSpecificSettings();
 
 	protected:
+		/// @brief Iterates over all pages managed by the wizard.
+		/// @param fn Callback invoked for each page; return @c false to stop iteration.
 		void ForEachPage(const std::function<bool(DataEntryPage&)>& fn) const override;
 
 		/**
-		 * @brief Rebuilds Prev/Next pointers across m_pages.
+		 * @brief Rebuilds the previous/next links across the registered wizard pages.
 		 */
 		void FixPageSequence();
 
 		/**
-		 * @brief Validates the current page when moving forward in the wizard.
+		 * @brief Validates the current page before allowing forward navigation.
+		 * @param event Wizard page-changing event; may be vetoed when validation fails.
+		 * @return @c true if navigation is allowed; otherwise @c false.
 		 */
 		bool ValidatePage(wxWizardEvent& event) const;
 
 		/**
-		 * @brief Overridable hook invoked on EVT_WIZARD_PAGE_CHANGING.
+		 * @brief Overridable handler for EVT_WIZARD_PAGE_CHANGING.
+		 * @param event Event describing the requested page transition.
 		 */
 		virtual void OnWizardPageChanging(wxWizardEvent& event);
 
@@ -191,12 +223,18 @@ namespace wxJDE
 		DataEntryControllerHandle m_controller;
 
 	private:
+		/// @brief Returns the index of a page in the current wizard sequence.
 		int GetPageIndex(const wxWizardPageSimple* page) const;
+		/// @brief Updates the minimum size of the wizard page area after page insertion.
 		void UpdateWizardPageAreaMinSize(const DataEntryWizardPageArray& newPages);
 
+		/// @brief Handles successful completion of the wizard.
 		void OnWizardFinished(wxWizardEvent& event);
+		/// @brief Handles notification that the current wizard page has changed.
 		void OnWizardPageChanged(wxWizardEvent& event);
+		/// @brief Handles wizard resize events.
 		void OnResize(wxSizeEvent& event);
+		/// @brief Handles initialization of the wizard dialog.
 		void OnInitDialog(wxInitDialogEvent& event);
 
 		bool m_persistenceRestored = false;

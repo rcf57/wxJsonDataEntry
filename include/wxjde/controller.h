@@ -1,12 +1,12 @@
-/*-----------------------------------------------------------------------------
- | Title:       controller.h
- | Purpose:     Defines the base controller for property validation and
- |              interaction in dialogs, panels and wizards.
- |
- | Copyright:   (c) Claudio Fabiano Rossato
- | License:     MIT
+/**
+ * @file controller.h
+ * @brief Controller hooks for validation and interaction with data-entry views.
+ * @details Provides the base controller used by dialogs, panels and wizards to
+ *          initialize fields, validate values and receive change notifications.
+ * 
+ * Copyright:   (c) Claudio Fabiano Rossato
+ * License:     MIT
  */
-
 #pragma once
 
 #include <memory>
@@ -53,7 +53,10 @@ namespace wxJDE
 		virtual ~DataEntryController() = default;
 
 		/**
-		 * @brief Performs built-in (and custom-registered) validation on a single item.
+		 * @brief Performs built-in and registered custom validation on an item.
+		 * @details This static helper evaluates the validation rules associated with
+		 *          the item's type and metadata. It does not invoke a derived
+		 *          controller's @ref ValidateItem() override.
 		 * @param item The item definition and current property binding.
 		 * @param optValue Candidate value to validate.
 		 * @param errMsg Optional output receiving a human-readable validation error message.
@@ -73,7 +76,10 @@ namespace wxJDE
 			const wxVariant& optValue = wxVariant()) const;
 
 		/**
-		 * @brief Optional page-level validation hook across all pages.
+		 * @brief Optional collection-level validation hook.
+		 * @details Called by the hosting interface to allow validation involving
+		 *          multiple pages, after individual item validation has been performed.
+		 *          The default implementation accepts the collection.
 		 * @param pages Pointer to the collection of pages.
 		 * @return true if valid, false otherwise.
 		 */
@@ -122,7 +128,9 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Safe dynamic cast helper to a derived controller type.
+		 * @brief Attempts to cast this controller to a derived controller type.
+		 * @tparam T Requested derived controller type.
+		 * @return Pointer to the requested type, or @c nullptr if the cast fails.
 		 */
 		template <typename T>
 		T* As()
@@ -131,7 +139,9 @@ namespace wxJDE
 		}
 
 		/**
-		 * @brief Const overload of As<T>().
+		 * @brief Const overload of As().
+		 * @tparam T Requested derived controller type.
+		 * @return Const pointer to the requested type, or @c nullptr if the cast fails.
 		 */
 		template <typename T>
 		const T* As() const
@@ -141,18 +151,23 @@ namespace wxJDE
 
 	protected:
 		/**
-		 * @brief Stores an error message to be displayed by the dialog or wizard on failure.
+		 * @brief Stores the reason for the most recent validation failure.
+		 * @param msg Human-readable message returned by @ref GetValidationError().
 		 */
 		void SetValidationError(const wxString& msg) const
 		{
 			m_lastValidationError = msg;
 		}
 
+		/// @brief Non-owning pointer to the item manager currently invoking this controller.
 		mutable IItemManager* m_itemManager = nullptr;
+		/// @brief Last validation error reported through SetValidationError().
 		mutable wxString m_lastValidationError;
 
 	private:
+		/// @brief Handles a property-grid value-changing event before the value is committed.
 		void OnPropertyChanging(wxPropertyGridEvent& event);
+		/// @brief Handles a property-grid value-changed event after the value is committed.
 		void OnPropertyChanged(wxPropertyGridEvent& event);
 	};
 
